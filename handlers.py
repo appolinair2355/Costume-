@@ -299,7 +299,7 @@ class TelegramHandlers:
                         target_channel = self.get_redirect_channel(sender_chat_id)
                         sent_message_info = self.send_message(target_channel, prediction)
                         if sent_message_info and isinstance(sent_message_info, dict) and 'message_id' in sent_message_info:
-                            target_game = game_number + 2
+                            target_game = game_number + 1
                             self.card_predictor.sent_predictions[target_game] = {
                                 'chat_id': target_channel,
                                 'message_id': sent_message_info['message_id']
@@ -327,14 +327,9 @@ class TelegramHandlers:
                                 if edit_success:
                                     logger.info(f"🔍 ✅ MESSAGE ÉDITÉ avec succès - Prédiction {predicted_game}")
                                 else:
-                                    logger.error(f"🔍 ❌ ÉCHEC ÉDITION - Prédiction {predicted_game}")
-                                    # Fallback: envoyer nouveau message
-                                    target_channel = self.get_redirect_channel(sender_chat_id)
-                                    self.send_message(target_channel, new_message)
+                                    logger.error(f"🔍 ❌ ÉCHEC ÉDITION - Prédiction {predicted_game} - Aucun nouveau message envoyé")
                             else:
-                                logger.info(f"🔍 📤 NOUVEAU MESSAGE - Pas de message stocké pour {predicted_game}")
-                                target_channel = self.get_redirect_channel(sender_chat_id)
-                                self.send_message(target_channel, new_message)
+                                logger.warning(f"🔍 ⚠️ AUCUN MESSAGE STOCKÉ pour {predicted_game} - Édition impossible")
                     else:
                         logger.info(f"🔍 ⭕ AUCUNE VÉRIFICATION depuis édition")
 
@@ -400,12 +395,9 @@ class TelegramHandlers:
                             if edit_success:
                                 logger.info(f"✅ MESSAGE ÉDITÉ depuis message normal - Prédiction {predicted_game}")
                             else:
-                                target_channel = self.get_redirect_channel(sender_chat_id)
-                                self.send_message(target_channel, verification_result['new_message'])
+                                logger.error(f"❌ ÉCHEC ÉDITION depuis message normal - Prédiction {predicted_game} - Aucun nouveau message envoyé")
                         else:
-                            logger.info(f"📤 NOUVEAU MESSAGE - Prédiction {predicted_game}")
-                            target_channel = self.get_redirect_channel(sender_chat_id)
-                            self.send_message(target_channel, verification_result['new_message'])
+                            logger.warning(f"⚠️ AUCUN MESSAGE STOCKÉ pour prédiction {predicted_game} - Édition impossible")
                 else:
                     logger.info(f"🔍 ⭕ AUCUNE VÉRIFICATION trouvée")
             else:
@@ -461,13 +453,9 @@ class TelegramHandlers:
                             if edit_success:
                                 logger.info(f"✅ MESSAGE ÉDITÉ avec succès - Prédiction {predicted_game} mise à jour depuis message normal")
                             else:
-                                logger.warning(f"⚠️ ÉCHEC ÉDITION - Envoi nouveau message pour {predicted_game}")
-                                target_channel = self.get_redirect_channel(sender_chat_id)
-                                self.send_message(target_channel, verification_result['new_message'])
+                                logger.error(f"❌ ÉCHEC ÉDITION pour {predicted_game} - Aucun nouveau message envoyé")
                         else:
-                            logger.info(f"📤 NOUVEAU MESSAGE - Aucun message stocké pour {predicted_game}")
-                            target_channel = self.get_redirect_channel(sender_chat_id)
-                            self.send_message(target_channel, verification_result['new_message'])
+                            logger.warning(f"⚠️ AUCUN MESSAGE STOCKÉ pour {predicted_game} - Édition impossible")
                 else:
                     logger.info(f"🔍 ⭕ AUCUNE VÉRIFICATION - Pas de prédiction éligible trouvée")
             else:
@@ -499,7 +487,7 @@ class TelegramHandlers:
                     target_channel = self.get_redirect_channel(sender_chat_id) # Utiliser le canal redirigé
                     sent_message_info = self.send_message(target_channel, prediction)
                     if sent_message_info and isinstance(sent_message_info, dict) and 'message_id' in sent_message_info:
-                        target_game = game_number + 2
+                        target_game = game_number + 1
                         self.card_predictor.sent_predictions[target_game] = {
                             'chat_id': target_channel, # Stocker le chat_id redirigé
                             'message_id': sent_message_info['message_id']
@@ -524,11 +512,9 @@ class TelegramHandlers:
                             if edit_success:
                                 logger.info(f"✅ Message de prédiction édité pour jeu {predicted_game}")
                             else:
-                                target_channel = self.get_redirect_channel(sender_chat_id) # Utiliser le canal redirigé
-                                self.send_message(target_channel, verification_result['new_message'])
+                                logger.error(f"❌ ÉCHEC ÉDITION pour jeu {predicted_game} - Aucun nouveau message envoyé")
                         else:
-                            target_channel = self.get_redirect_channel(sender_chat_id) # Utiliser le canal redirigé
-                            self.send_message(target_channel, verification_result['new_message'])
+                            logger.warning(f"⚠️ AUCUN MESSAGE STOCKÉ pour jeu {predicted_game} - Édition impossible")
 
         except Exception as e:
             logger.error(f"Error processing completed edit: {e}")
